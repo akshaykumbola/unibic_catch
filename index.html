@@ -4,20 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#627A47">
-<title>Nose Catch</title>
+<title>Unibic Catch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&display=swap" rel="stylesheet">
 <style>
   :root {
     --green: #627A47;
     --yellow: #F3CC38;
     --red: #EC2147;
     --black: #000000;
+    --font-main: "Reem Kufi", system-ui, sans-serif;
     --pad: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%;
     overflow: hidden; background: var(--green); color: var(--black);
-    font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif;
+    font-family: var(--font-main);
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
     touch-action: none; overscroll-behavior: none;
@@ -165,15 +169,16 @@
   }
   .photo-frame canvas { width: 100%; height: 100%; display: block; }
   .snap-btn {
-    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-    border: 2px solid var(--black); border-radius: 999px; padding: 8px 16px;
-    font: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; max-width: 260px;
+    border: 2px solid var(--black); border-radius: 999px; padding: 10px 18px;
+    margin: 0 auto 12px;
+    font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
     background: var(--yellow); color: var(--black);
-    box-shadow: 0 3px 0 var(--black);
-    white-space: nowrap;
-    z-index: 2;
+    box-shadow: 0 4px 0 var(--black);
+    touch-action: manipulation;
   }
-  .snap-btn:active { transform: translateX(-50%) scale(0.95); }
+  .snap-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--black); }
 
   .promo-link-btn {
     display: flex; align-items: center; justify-content: center;
@@ -234,9 +239,9 @@
   <section class="screen" id="startScreen">
     <div class="decor-layer" id="startDecor" aria-hidden="true"></div>
     <div class="card">
-      <h1>Nose Catch</h1>
+      <h1>Unibic Catch</h1>
       <div class="hero-slot" id="heroSlot">
-        <img id="heroImg" alt="Nose Catch banner" hidden>
+        <img id="heroImg" alt="Unibic Catch banner" hidden>
         <span class="hero-placeholder" id="heroPlaceholder">🖼️ Title Image Placeholder (Set in CUSTOM_ASSETS.heroImage)</span>
       </div>
       <p>Move your head left and right to steer the basket.<br>
@@ -259,8 +264,8 @@
 
       <div class="photo-frame">
         <canvas id="selfieCanvas" aria-label="Selfie photo frame"></canvas>
-        <button class="snap-btn" id="snapBtn" type="button">📸 Take Selfie</button>
       </div>
+      <button class="snap-btn" id="snapBtn" type="button">📸 Take Selfie</button>
 
       <a class="promo-link-btn" id="promoLinkBtn" href="#custom-link" target="_blank" rel="noopener noreferrer" aria-label="Featured link">
         <img id="promoImg" alt="Featured banner" hidden>
@@ -290,13 +295,13 @@ const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmark
    the exact filenames below. If a file is missing, the game automatically
    uses the built-in placeholder graphics. */
 const CUSTOM_ASSETS = {
-  heroImage: './assets/title-logo.png',     // Image below "Nose Catch" on start screen
+  heroImage: './assets/title-logo.png',     // Image below "Unibic Catch" on start screen
   basket: './assets/basket.png',            // Catching basket at the bottom
   good1: './assets/cookie-1.png',           // Good falling item #1 (+10 pts)
   good2: './assets/cookie-2.png',           // Good falling item #2 (+15 pts)
   good3: './assets/cookie-3.png',           // Good falling item #3 (+20 pts)
   bomb: './assets/bomb.png',                // Rogue falling object (-15 pts)
-  photoFrame: './assets/photo-frame.png',   // Your UNIBIC Merry Christmas transparent PNG frame
+  photoFrame: './assets/photo-frame.png',   // Replaceable transparent PNG frame (interior open for selfie)
   promoImage: './assets/promo-banner.png',  // Image button below the selfie frame
   promoLink: '#',                           // Hyperlink URL opened when clicking promoImage
   decorItems: [                             // Scattered tilted decor items on Start & End screens
@@ -477,7 +482,7 @@ const state = {
   selfieFrozen: false,
   shake: 0, best: 0
 };
-try { state.best = Number(localStorage.getItem('noseCatchBest')) || 0; } catch (_) {}
+try { state.best = Number(localStorage.getItem('unibicCatchBest')) || 0; } catch (_) {}
 
 let landmarker = null;
 let landmarkerPromise = null;
@@ -709,7 +714,7 @@ function endGame() {
   const isBest = state.score > state.best;
   if (isBest) {
     state.best = state.score;
-    try { localStorage.setItem('noseCatchBest', String(state.best)); } catch (_) {}
+    try { localStorage.setItem('unibicCatchBest', String(state.best)); } catch (_) {}
   }
   ui.final.textContent = state.score;
   ui.best.textContent = isBest ? `New Best! ${state.best}` : `Best: ${state.best}`;
@@ -735,15 +740,16 @@ function renderSelfieFrame() {
 
   sctx.clearRect(0, 0, w, h);
 
-  // Inner photo window coordinates aligned with the UNIBIC Merry Christmas frame
+  // Fill exterior around the photo booth window with the primary green (#627A47)
+  sctx.fillStyle = '#627A47';
+  sctx.fillRect(0, 0, w, h);
+
+  // Inner photo booth window coordinates aligned with the replaceable PNG frame
   const padX = 44;
   const padTop = 44;
   const padBottom = 148;
   const innerW = w - padX * 2;
   const innerH = h - padTop - padBottom;
-
-  sctx.fillStyle = '#627A47';
-  sctx.fillRect(padX, padTop, innerW, innerH);
 
   const vw = video.videoWidth;
   const vh = video.videoHeight;
@@ -765,41 +771,38 @@ function renderSelfieFrame() {
   } else {
     sctx.fillStyle = '#000000';
     sctx.textAlign = 'center';
-    sctx.font = '800 22px system-ui, sans-serif';
+    sctx.font = '700 22px "Reem Kufi", system-ui, sans-serif';
     sctx.fillText('Camera Preview Unavailable', w / 2, padTop + innerH / 2 - 8);
-    sctx.font = '700 15px system-ui, sans-serif';
+    sctx.font = '600 16px "Reem Kufi", system-ui, sans-serif';
     sctx.fillText(`Score: ${state.score}`, w / 2, padTop + innerH / 2 + 22);
   }
 
-  // Draw custom transparent PNG frame overlay (e.g. UNIBIC Merry Christmas) if loaded
+  // Draw replaceable transparent PNG frame overlay (interior kept free for photo booth)
   if (loadedSprites.photoFrame) {
     sctx.drawImage(loadedSprites.photoFrame, 0, 0, w, h);
   } else {
-    // Fallback Polaroid-style frame matching the custom layout
-    sctx.fillStyle = '#f4f4f4';
-    sctx.fillRect(0, 0, w, padTop);
-    sctx.fillRect(0, h - padBottom, w, padBottom);
-    sctx.fillRect(0, 0, padX, h);
-    sctx.fillRect(w - padX, 0, padX, h);
-
-    sctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    // Fallback frame with green exterior filled and interior window free for selfie
+    sctx.strokeStyle = '#000000';
     sctx.lineWidth = 4;
     sctx.strokeRect(padX, padTop, innerW, innerH);
 
     // Top badge placeholder
     sctx.fillStyle = '#EC2147';
     sctx.beginPath();
-    sctx.roundRect(w / 2 - 64, 16, 128, 36, 8);
+    sctx.roundRect(w / 2 - 84, 10, 168, 36, 10);
     sctx.fill();
     sctx.fillStyle = '#ffffff';
     sctx.textAlign = 'center';
-    sctx.font = '900 18px system-ui, sans-serif';
-    sctx.fillText('NOSE CATCH', w / 2, 40);
+    sctx.font = '700 18px "Reem Kufi", system-ui, sans-serif';
+    sctx.fillText('UNIBIC CATCH', w / 2, 34);
 
-    // Bottom caption placeholder
-    sctx.fillStyle = '#EC2147';
-    sctx.font = '900 34px system-ui, sans-serif';
-    sctx.fillText(`FINAL SCORE: ${state.score}`, w / 2, h - 54);
+    // Bottom Merry Christmas placeholder below the photo booth window
+    sctx.fillStyle = '#F3CC38';
+    sctx.font = '700 30px "Reem Kufi", system-ui, sans-serif';
+    sctx.fillText('Merry Christmas!', w / 2, h - 86);
+    sctx.fillStyle = '#000000';
+    sctx.font = '700 24px "Reem Kufi", system-ui, sans-serif';
+    sctx.fillText(`FINAL SCORE: ${state.score}`, w / 2, h - 42);
   }
 }
 
@@ -884,15 +887,15 @@ async function shareScoreCard() {
 
   octx.textAlign = 'center';
   octx.fillStyle = '#000000';
-  octx.font = '900 22px system-ui, sans-serif';
-  octx.fillText('NOSE CATCH', 320, 62);
+  octx.font = '700 22px "Reem Kufi", system-ui, sans-serif';
+  octx.fillText('UNIBIC CATCH', 320, 62);
 
   octx.fillStyle = '#EC2147';
-  octx.font = '900 54px system-ui, sans-serif';
+  octx.font = '700 54px "Reem Kufi", system-ui, sans-serif';
   octx.fillText(`SCORE: ${state.score}`, 320, 116);
 
   octx.fillStyle = '#000000';
-  octx.font = '800 18px system-ui, sans-serif';
+  octx.font = '700 18px "Reem Kufi", system-ui, sans-serif';
   octx.fillText(`BEST: ${state.best}`, 320, 144);
 
   // Framed selfie below score
@@ -900,12 +903,12 @@ async function shareScoreCard() {
 
   out.toBlob(async blob => {
     if (!blob) return;
-    const file = new File([blob], 'nose-catch-score.png', { type: 'image/png' });
+    const file = new File([blob], 'unibic-catch-score.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
-          title: 'Nose Catch Score',
-          text: `I scored ${state.score} points in Nose Catch!`,
+          title: 'Unibic Catch Score',
+          text: `I scored ${state.score} points in Unibic Catch!`,
           files: [file]
         });
         return;
@@ -915,7 +918,7 @@ async function shareScoreCard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'nose-catch-score.png';
+    a.download = 'unibic-catch-score.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'image/png');
@@ -1223,7 +1226,7 @@ function render() {
   }
 
   ctx.textAlign = 'center';
-  ctx.font = `900 ${Math.round(unit * 0.075)}px system-ui, sans-serif`;
+  ctx.font = `700 ${Math.round(unit * 0.075)}px "Reem Kufi", system-ui, sans-serif`;
   ctx.lineWidth = unit * 0.014;
   ctx.strokeStyle = '#000000';
   for (const p of state.pops) {
