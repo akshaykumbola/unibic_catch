@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#1b1230">
+<meta name="theme-color" content="#627A47">
 <title>Nose Catch</title>
 <style>
   :root {
-    --ink: #1b1230;
-    --paper: #fff7e8;
-    --gold: #ffc54d;
-    --danger: #ff5a6e;
+    --green: #627A47;
+    --yellow: #F3CC38;
+    --red: #EC2147;
+    --black: #000000;
     --pad: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%;
-    overflow: hidden; background: var(--ink); color: var(--paper);
+    overflow: hidden; background: var(--green); color: var(--black);
     font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif;
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -39,23 +39,23 @@
   }
   .hud-group { display: flex; align-items: center; gap: 8px; }
   .pill {
-    background: rgba(27, 18, 48, .72); border-radius: 16px;
+    background: rgba(98, 122, 71, .92); border: 2px solid var(--black);
+    border-radius: 16px;
     padding: 8px 14px; min-width: 78px; text-align: center;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
-  .pill small { display: block; font-size: 11px; opacity: .7; }
-  .pill strong { font-size: clamp(20px, 5.5vmin, 32px); font-variant-numeric: tabular-nums; }
+  .pill small { display: block; font-size: 11px; font-weight: 800; color: var(--black); text-transform: uppercase; }
+  .pill strong { font-size: clamp(20px, 5.5vmin, 32px); font-weight: 900; color: var(--red); font-variant-numeric: tabular-nums; }
 
   .icon-btn {
     pointer-events: auto;
-    width: 44px; height: 44px; border: 0; border-radius: 50%;
-    background: rgba(27, 18, 48, .76); color: var(--paper);
-    font-size: 18px; font-weight: 800; cursor: pointer;
+    width: 44px; height: 44px; border: 2px solid var(--black); border-radius: 50%;
+    background: var(--yellow); color: var(--black);
+    font-size: 18px; font-weight: 900; cursor: pointer;
     display: grid; place-items: center;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    box-shadow: 0 3px 0 var(--black);
   }
-  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--black); }
   #homeTopBtn {
     position: fixed;
     left: calc(env(safe-area-inset-left) + var(--pad));
@@ -66,15 +66,18 @@
     position: absolute;
     right: calc(env(safe-area-inset-right) + var(--pad));
     bottom: calc(env(safe-area-inset-bottom) + var(--pad));
-    width: 44px; height: 44px; border: 0; border-radius: 50%;
-    background: rgba(27, 18, 48, .72); color: var(--paper);
+    width: 44px; height: 44px; border: 2px solid var(--black); border-radius: 50%;
+    background: var(--yellow); color: var(--black);
     font-size: 20px; cursor: pointer;
+    box-shadow: 0 3px 0 var(--black);
     z-index: 5;
   }
   #notice {
     position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
-    width: min(320px, 86%); text-align: center; font-size: 18px; font-weight: 700;
-    background: rgba(27, 18, 48, .85); border-radius: 18px; padding: 16px 20px;
+    width: min(320px, 86%); text-align: center; font-size: 18px; font-weight: 800;
+    background: var(--green); color: var(--black);
+    border: 2px solid var(--black);
+    border-radius: 18px; padding: 16px 20px;
     pointer-events: none;
     z-index: 6;
   }
@@ -82,67 +85,93 @@
   .screen {
     position: absolute; inset: 0; display: flex; overflow-y: auto;
     padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-    background: rgba(27, 18, 48, .68);
+    background: rgba(98, 122, 71, .94);
     z-index: 10;
+  }
+  .decor-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .decor-item {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25));
+    opacity: .92;
+    will-change: transform;
+  }
+  .decor-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
   }
   .card {
     position: relative;
+    z-index: 2;
     margin: auto; width: min(400px, 100%); text-align: center;
-    background: var(--paper); color: var(--ink);
+    background: #f5f7f0; color: var(--black);
+    border: 3px solid var(--black);
     border-radius: 28px; padding: 24px 20px;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
+    box-shadow: 0 12px 0 rgba(0, 0, 0, .28);
   }
   .card-close {
     position: absolute; top: 14px; left: 14px;
-    width: 36px; height: 36px; border: 0; border-radius: 50%;
-    background: rgba(27, 18, 48, .1); color: var(--ink);
-    font-size: 16px; font-weight: 800; cursor: pointer;
+    width: 36px; height: 36px; border: 2px solid var(--black); border-radius: 50%;
+    background: var(--yellow); color: var(--black);
+    font-size: 16px; font-weight: 900; cursor: pointer;
     display: grid; place-items: center;
   }
   .card-close:active { transform: scale(0.92); }
-  .card h1 { font-size: clamp(28px, 8vmin, 40px); line-height: 1.05; margin-bottom: 10px; }
-  .card p { font-size: 15px; line-height: 1.4; margin-bottom: 12px; }
-  .big { font-size: 46px; font-weight: 800; line-height: 1; margin: 2px 0 4px; }
+  .card h1 { font-size: clamp(28px, 8vmin, 40px); line-height: 1.05; margin-bottom: 10px; color: var(--black); }
+  .card p { font-size: 15px; line-height: 1.4; margin-bottom: 12px; color: var(--black); }
+  .big { font-size: 48px; font-weight: 900; line-height: 1; margin: 2px 0 4px; color: var(--red); }
   .btn {
-    width: 100%; border: 0; border-radius: 999px; padding: 14px 16px;
-    font: inherit; font-size: 18px; font-weight: 800; cursor: pointer;
-    background: var(--gold); color: var(--ink); box-shadow: 0 4px 0 #c98a14;
+    width: 100%; border: 2px solid var(--black); border-radius: 999px; padding: 14px 16px;
+    font: inherit; font-size: 18px; font-weight: 900; cursor: pointer;
+    background: var(--yellow); color: var(--black); box-shadow: 0 4px 0 var(--black);
     touch-action: manipulation;
   }
-  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c98a14; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--black); }
   .btn:disabled { opacity: .6; cursor: wait; }
   .btn-secondary {
-    background: #1b1230; color: var(--paper); box-shadow: 0 4px 0 #0d0818;
+    background: var(--yellow); color: var(--black); box-shadow: 0 4px 0 var(--black);
   }
-  .btn-secondary:active { box-shadow: 0 1px 0 #0d0818; }
+  .btn-secondary:active { box-shadow: 0 1px 0 var(--black); }
   .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  button:focus-visible { outline: 3px solid #6c4cff; outline-offset: 3px; }
-  .card .note { font-size: 12px; opacity: .7; margin: 14px 0 0; }
-  #error { color: #b3132d; font-weight: 700; margin: 14px 0 0; }
+  button:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+  .card .note { font-size: 12px; opacity: .8; margin: 14px 0 0; color: var(--black); }
+  #error { color: var(--red); font-weight: 800; margin: 14px 0 0; }
 
   /* End Screen Photo Frame & Promo Link */
   .score-header { margin-bottom: 10px; }
   .score-header .best-tag {
-    display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .04em;
-    text-transform: uppercase; background: rgba(27, 18, 48, .08);
+    display: inline-block; font-size: 12px; font-weight: 900; letter-spacing: .04em;
+    text-transform: uppercase; background: rgba(236, 33, 71, .12); color: var(--red);
+    border: 1.5px solid var(--red);
     padding: 4px 12px; border-radius: 999px; margin-bottom: 4px;
   }
   .photo-frame {
     position: relative;
-    width: 100%; aspect-ratio: 4 / 3;
-    background: #1b1230; border-radius: 20px;
-    border: 6px solid #fff;
-    box-shadow: 0 8px 24px rgba(27, 18, 48, .18);
+    width: 100%; max-width: 260px; aspect-ratio: 500 / 700;
+    background: var(--green); border: 2px solid var(--black); border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .22);
     overflow: hidden; margin: 0 auto 10px;
   }
   .photo-frame canvas { width: 100%; height: 100%; display: block; }
   .snap-btn {
-    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-    border: 0; border-radius: 999px; padding: 8px 16px;
-    font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
-    background: rgba(255, 247, 232, .94); color: var(--ink);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    border: 2px solid var(--black); border-radius: 999px; padding: 8px 16px;
+    font: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+    background: var(--yellow); color: var(--black);
+    box-shadow: 0 3px 0 var(--black);
     white-space: nowrap;
+    z-index: 2;
   }
   .snap-btn:active { transform: translateX(-50%) scale(0.95); }
 
@@ -150,74 +179,26 @@
     display: flex; align-items: center; justify-content: center;
     width: 100%; min-height: 54px; border-radius: 16px;
     overflow: hidden; text-decoration: none;
-    background: linear-gradient(135deg, #2d1f4e, #1b1230);
-    color: var(--paper); border: 2px dashed rgba(27, 18, 48, .25);
+    background: var(--yellow);
+    color: var(--black); border: 2px dashed var(--black);
     margin-bottom: 4px; transition: transform .15s ease;
   }
   .promo-link-btn:active { transform: scale(0.98); }
   .promo-link-btn img { width: 100%; height: auto; display: block; object-fit: cover; }
   .promo-placeholder {
-    padding: 12px 14px; font-size: 13px; font-weight: 700;
+    padding: 12px 14px; font-size: 13px; font-weight: 800; color: var(--black);
     display: flex; align-items: center; gap: 8px;
   }
   .hero-slot {
     width: 100%; max-width: 240px; min-height: 110px;
     margin: 0 auto 14px; border-radius: 18px;
-    background: rgba(27, 18, 48, .06);
-    border: 2px dashed rgba(27, 18, 48, .22);
+    background: rgba(98, 122, 71, .14);
+    border: 2px dashed var(--black);
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }
   .hero-slot img { width: 100%; height: auto; display: block; object-fit: contain; }
-  .hero-placeholder { font-size: 12px; font-weight: 700; opacity: .65; padding: 12px; }
-  .pill {
-    background: rgba(27, 18, 48, .72); border-radius: 16px;
-    padding: 8px 14px; min-width: 84px; text-align: center;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  }
-  .pill small { display: block; font-size: 11px; opacity: .7; }
-  .pill strong { font-size: clamp(20px, 5.5vmin, 32px); font-variant-numeric: tabular-nums; }
-
-  #mute {
-    position: absolute;
-    right: calc(env(safe-area-inset-right) + var(--pad));
-    bottom: calc(env(safe-area-inset-bottom) + var(--pad));
-    width: 44px; height: 44px; border: 0; border-radius: 50%;
-    background: rgba(27, 18, 48, .72); color: var(--paper);
-    font-size: 20px; cursor: pointer;
-  }
-  #notice {
-    position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
-    width: min(320px, 86%); text-align: center; font-size: 18px; font-weight: 700;
-    background: rgba(27, 18, 48, .85); border-radius: 18px; padding: 16px 20px;
-    pointer-events: none;
-  }
-
-  .screen {
-    position: absolute; inset: 0; display: flex; overflow-y: auto;
-    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-    background: rgba(27, 18, 48, .62);
-  }
-  .card {
-    margin: auto; width: min(400px, 100%); text-align: center;
-    background: var(--paper); color: var(--ink);
-    border-radius: 28px; padding: 28px 24px;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
-  }
-  .card h1 { font-size: clamp(30px, 9vmin, 44px); line-height: 1.05; margin-bottom: 12px; }
-  .card p { font-size: 16px; line-height: 1.45; margin-bottom: 14px; }
-  .big { font-size: 56px; font-weight: 800; line-height: 1; margin: 6px 0 10px; }
-  .btn {
-    width: 100%; border: 0; border-radius: 999px; padding: 16px;
-    font: inherit; font-size: 20px; font-weight: 800; cursor: pointer;
-    background: var(--gold); color: var(--ink); box-shadow: 0 5px 0 #c98a14;
-    touch-action: manipulation;
-  }
-  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c98a14; }
-  .btn:disabled { opacity: .6; cursor: wait; }
-  button:focus-visible { outline: 3px solid #6c4cff; outline-offset: 3px; }
-  .card .note { font-size: 13px; opacity: .7; margin: 16px 0 0; }
-  #error { color: #b3132d; font-weight: 700; margin: 16px 0 0; }
+  .hero-placeholder { font-size: 12px; font-weight: 800; color: var(--black); padding: 12px; }
 
   /* Short landscape phones */
   @media (max-height: 480px) {
@@ -245,12 +226,13 @@
     </div>
   </div>
 
-  <div id="trackBadge" style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:rgba(27,18,48,.75);color:#fff7e8;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;pointer-events:none;z-index:5;backdrop-filter:blur(6px);" hidden>Loading face tracker…</div>
+  <div id="trackBadge" style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:#F3CC38;color:#000000;border:2px solid #000000;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;pointer-events:none;z-index:5;" hidden>Loading face tracker…</div>
 
   <div id="notice" role="status" hidden></div>
   <button id="mute" type="button" aria-label="Mute sound" hidden>🔊</button>
 
   <section class="screen" id="startScreen">
+    <div class="decor-layer" id="startDecor" aria-hidden="true"></div>
     <div class="card">
       <h1>Nose Catch</h1>
       <div class="hero-slot" id="heroSlot">
@@ -267,6 +249,7 @@
   </section>
 
   <section class="screen" id="overScreen" hidden>
+    <div class="decor-layer" id="overDecor" aria-hidden="true"></div>
     <div class="card">
       <button class="card-close" id="overHomeBtn" type="button" aria-label="Go to home screen">✕</button>
       <div class="score-header">
@@ -303,76 +286,135 @@ const MP_CDNS = [
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
 /* ---------- Custom Assets (Developer Config) ----------
-   Replace any empty string '' with your image path or URL (e.g. './assets/cookie.png')
-   to swap out the default drawings without changing any game logic. */
+   Create an "assets" folder next to index.html and place your files using
+   the exact filenames below. If a file is missing, the game automatically
+   uses the built-in placeholder graphics. */
 const CUSTOM_ASSETS = {
-  heroImage: '',  // Image URL/path displayed directly below "Nose Catch" on the start screen
-  basket: '',     // Custom basket sprite
-  good1: '',      // Custom good item 1 (default: Chocolate Chip Cookie, +10)
-  good2: '',      // Custom good item 2 (default: Frosted Donut Cookie, +15)
-  good3: '',      // Custom good item 3 (default: Golden Star Cookie, +20)
-  bomb: '',       // Custom rogue falling item (replaces spiky bomb)
-  promoImage: '', // Image URL/path for the button directly below the end-screen photo
-  promoLink: '#'  // Hyperlink URL opened when clicking the image button below the photo
+  heroImage: './assets/title-logo.png',     // Image below "Nose Catch" on start screen
+  basket: './assets/basket.png',            // Catching basket at the bottom
+  good1: './assets/cookie-1.png',           // Good falling item #1 (+10 pts)
+  good2: './assets/cookie-2.png',           // Good falling item #2 (+15 pts)
+  good3: './assets/cookie-3.png',           // Good falling item #3 (+20 pts)
+  bomb: './assets/bomb.png',                // Rogue falling object (-15 pts)
+  photoFrame: './assets/photo-frame.png',   // Your UNIBIC Merry Christmas transparent PNG frame
+  promoImage: './assets/promo-banner.png',  // Image button below the selfie frame
+  promoLink: '#',                           // Hyperlink URL opened when clicking promoImage
+  decorItems: [                             // Scattered tilted decor items on Start & End screens
+    './assets/decor-1.png',
+    './assets/decor-2.png',
+    './assets/decor-3.png',
+    './assets/decor-4.png',
+    './assets/decor-5.png'
+  ]
 };
 
-const loadedSprites = { basket: null, good1: null, good2: null, good3: null, bomb: null };
-Object.entries(CUSTOM_ASSETS).forEach(([key, src]) => {
-  if (!src || key === 'promoLink') return;
+const loadedSprites = {
+  basket: null,
+  good1: null,
+  good2: null,
+  good3: null,
+  bomb: null,
+  photoFrame: null
+};
+const loadedDecorImages = [];
+const DECOR_FALLBACKS = ['🍪', '⭐', '❄️', '🎄', '✨', '🍬'];
+
+(CUSTOM_ASSETS.decorItems || []).forEach(src => {
+  if (!src) return;
   const img = new Image();
   img.onload = () => {
-    loadedSprites[key] = img;
-    if (key === 'heroImage') {
-      const heroImg = document.getElementById('heroImg');
-      const heroPlaceholder = document.getElementById('heroPlaceholder');
-      if (heroImg && heroPlaceholder) {
-        heroImg.src = src;
-        heroImg.hidden = false;
-        heroPlaceholder.hidden = true;
-      }
-    }
-    if (key === 'promoImage') {
-      const promoImg = document.getElementById('promoImg');
-      const promoPlaceholder = document.getElementById('promoPlaceholder');
-      if (promoImg && promoPlaceholder) {
-        promoImg.src = src;
-        promoImg.hidden = false;
-        promoPlaceholder.hidden = true;
-      }
-    }
+    loadedDecorImages.push(src);
+    populateAllDecor();
   };
   img.src = src;
 });
-if (CUSTOM_ASSETS.promoLink && CUSTOM_ASSETS.promoLink !== '#') {
-  document.getElementById('promoLinkBtn').href = CUSTOM_ASSETS.promoLink;
+
+function populateDecorLayer(containerId, count = 48) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+
+  // Dense 6x8 stratified grid so 48 items pack thickly across the screen
+  const cols = 6;
+  const rows = 8;
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      cells.push({ r, c });
+    }
+  }
+  // Shuffle cell order randomly
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+
+  for (let i = 0; i < count; i++) {
+    const cell = cells[i % cells.length];
+    const el = document.createElement('div');
+    el.className = 'decor-item';
+
+    const leftPct = ((cell.c + 0.1 + Math.random() * 0.8) / cols) * 100;
+    const topPct = ((cell.r + 0.1 + Math.random() * 0.8) / rows) * 100;
+    const sizePx = Math.round(38 + Math.random() * 28);
+    const tiltDeg = Math.round(-48 + Math.random() * 96);
+
+    el.style.left = `${leftPct.toFixed(1)}%`;
+    el.style.top = `${topPct.toFixed(1)}%`;
+    el.style.width = `${sizePx}px`;
+    el.style.height = `${sizePx}px`;
+    el.style.transform = `translate(-50%, -50%) rotate(${tiltDeg}deg)`;
+
+    if (loadedDecorImages.length > 0) {
+      const img = document.createElement('img');
+      img.src = loadedDecorImages[Math.floor(Math.random() * loadedDecorImages.length)];
+      img.alt = '';
+      el.appendChild(img);
+    } else {
+      el.style.fontSize = `${Math.round(sizePx * 0.85)}px`;
+      el.textContent = DECOR_FALLBACKS[Math.floor(Math.random() * DECOR_FALLBACKS.length)];
+    }
+
+    container.appendChild(el);
+  }
 }
 
+function populateAllDecor() {
+  populateDecorLayer('startDecor', 48);
+  populateDecorLayer('overDecor', 48);
+}
+populateAllDecor();
+
+Object.keys(loadedSprites).forEach(key => {
+  const src = CUSTOM_ASSETS[key];
+  if (!src) return;
+  const img = new Image();
+  img.onload = () => { loadedSprites[key] = img; };
+  img.src = src;
+});
+
 const GOOD_VARIANTS = [
-  { key: 'good1', points: 10 }, // Classic Chocolate Chip Cookie
-  { key: 'good2', points: 15 }, // Pink Frosted Cookie
-  { key: 'good3', points: 20 }  // Golden Star Cookie
+  { key: 'good1', points: 10 },
+  { key: 'good2', points: 15 },
+  { key: 'good3', points: 20 }
 ];
 
 const CFG = {
   duration: 30,          // seconds
-  pointsMiss: -5,        // -5 for missing good items
-  pointsBomb: -15,       // -15 for catching bombs
-  // Sizes are fractions of the play-field width ("unit").
+  missPenalty: 5,        // points lost when missing a good item
+  bombPenalty: 15,       // points lost when catching a bomb
   basketW: 0.28,
   basketH: 0.15,
   cookieR: 0.065,
   bombR: 0.058,
-  // Seconds to fall one screen height: start -> end of round.
   fallStart: 2.9,
   fallEnd: 1.7,
-  spawnStart: 0.95,      // seconds between spawns
+  spawnStart: 0.95,
   spawnEnd: 0.55,
-  bombChance: 0.3,
-  follow: 14,            // lerp stiffness; higher = snappier
-  // Head travel from centre needed to reach an edge, as a fraction of
-  // the camera frame's SHORT side. Lower = more sensitive.
+  bombChance: 0.28,
+  follow: 14,
   headRange: 0.25,
-  faceLostAfter: 0.6     // seconds before the game pauses
+  faceLostAfter: 0.8
 };
 
 /* ---------- DOM ---------- */
@@ -384,15 +426,46 @@ const selfieCtx = selfieCanvas.getContext('2d');
 const video = $('video');
 const ui = {
   hud: $('hud'), score: $('score'), time: $('time'),
-  trackBadge: $('trackBadge'),
   notice: $('notice'), mute: $('mute'),
-  homeTopBtn: $('homeTopBtn'), overHomeBtn: $('overHomeBtn'),
+  trackBadge: $('trackBadge'),
+  homeTopBtn: $('homeTopBtn'),
   start: $('startScreen'), startBtn: $('startBtn'), error: $('error'),
-  over: $('overScreen'), final: $('finalScore'),
-  best: $('bestLine'), snapBtn: $('snapBtn'),
-  promoLinkBtn: $('promoLinkBtn'),
+  heroImg: $('heroImg'), heroPlaceholder: $('heroPlaceholder'),
+  over: $('overScreen'), overHomeBtn: $('overHomeBtn'),
+  final: $('finalScore'), best: $('bestLine'),
+  snapBtn: $('snapBtn'),
+  promoLinkBtn: $('promoLinkBtn'), promoImg: $('promoImg'), promoPlaceholder: $('promoPlaceholder'),
   replay: $('replayBtn'), shareBtn: $('shareBtn')
 };
+
+// Configure Start Screen Hero Image Placeholder
+if (CUSTOM_ASSETS.heroImage) {
+  ui.heroImg.src = CUSTOM_ASSETS.heroImage;
+  ui.heroImg.onload = () => {
+    ui.heroImg.hidden = false;
+    ui.heroPlaceholder.hidden = true;
+  };
+  ui.heroImg.onerror = () => {
+    ui.heroImg.hidden = true;
+    ui.heroPlaceholder.hidden = false;
+  };
+}
+
+// Configure Promo Image Hyperlink Button
+if (CUSTOM_ASSETS.promoLink) {
+  ui.promoLinkBtn.href = CUSTOM_ASSETS.promoLink;
+}
+if (CUSTOM_ASSETS.promoImage) {
+  ui.promoImg.src = CUSTOM_ASSETS.promoImage;
+  ui.promoImg.onload = () => {
+    ui.promoImg.hidden = false;
+    ui.promoPlaceholder.hidden = true;
+  };
+  ui.promoImg.onerror = () => {
+    ui.promoImg.hidden = true;
+    ui.promoPlaceholder.hidden = false;
+  };
+}
 
 /* ---------- State ---------- */
 const state = {
@@ -400,11 +473,11 @@ const state = {
   score: 0, timeLeft: CFG.duration,
   items: [], pops: [],
   spawnIn: 0, lastSpawnX: 0.5,
-  basketX: 0.5, targetX: 0.5,   // 0..1 across the play field
-  nose: null,                    // normalised landmark from the camera frame
+  basketX: 0.5, targetX: 0.5,
+  nose: null,
   sinceFace: Infinity,
-  trackingActive: false,
-  pointerControl: false,
+  touchMode: false,
+  cameraReady: false,
   selfieFrozen: false,
   shake: 0, best: 0
 };
@@ -439,7 +512,7 @@ new ResizeObserver(resize).observe(canvas);
 window.addEventListener('resize', resize);
 resize();
 
-/* ---------- Audio (synthesised, no files) ---------- */
+/* ---------- Audio ---------- */
 const audio = {
   ctx: null,
   muted: false,
@@ -464,116 +537,110 @@ const audio = {
     osc.start(t);
     osc.stop(t + dur);
   },
-  catch() { this.tone(660, 990, 0.1, 'triangle', 0.18); this.tone(990, 1320, 0.12, 'triangle', 0.14, 0.07); },
-  miss()  { this.tone(330, 190, 0.16, 'sine', 0.12); },
-  hit()   { this.tone(220, 55, 0.35, 'sawtooth', 0.2); },
-  end()   { [523, 392, 262].forEach((f, i) => this.tone(f, f, 0.2, 'triangle', 0.16, i * 0.16)); }
+  catch()   { this.tone(660, 990, 0.1, 'triangle', 0.18); this.tone(990, 1320, 0.12, 'triangle', 0.14, 0.07); },
+  miss()    { this.tone(330, 190, 0.14, 'sine', 0.12); },
+  hit()     { this.tone(220, 55, 0.35, 'sawtooth', 0.2); },
+  shutter() { this.tone(880, 1320, 0.06, 'sine', 0.18); this.tone(1320, 660, 0.08, 'triangle', 0.14, 0.05); },
+  end()     { [523, 392, 262].forEach((f, i) => this.tone(f, f, 0.2, 'triangle', 0.16, i * 0.16)); }
 };
 
-/* ---------- Camera + face tracking ---------- */
-function setTrackBadge(text, visible = true) {
-  if (!ui.trackBadge) return;
-  ui.trackBadge.textContent = text;
-  ui.trackBadge.hidden = !visible;
-}
-
+/* ---------- Camera + Face Tracking ---------- */
 function loadLandmarker() {
   if (landmarker) return Promise.resolve(landmarker);
   if (landmarkerPromise) return landmarkerPromise;
 
   landmarkerPromise = (async () => {
-    let lastErr = null;
+    let visionMod = null;
+    let workingBase = null;
     for (const base of MP_CDNS) {
       try {
-        const mod = await import(`${base}/vision_bundle.mjs`);
-        const FaceLandmarker = mod.FaceLandmarker || mod.default?.FaceLandmarker;
-        const FilesetResolver = mod.FilesetResolver || mod.default?.FilesetResolver;
-        if (!FaceLandmarker || !FilesetResolver) throw new Error('MediaPipe exports missing');
-
-        const fileset = await FilesetResolver.forVisionTasks(`${base}/wasm`);
-        const create = delegate => FaceLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: MODEL_URL, delegate },
-          runningMode: 'VIDEO',
-          numFaces: 1
-        });
-
-        let instance;
-        try { instance = await create('GPU'); }
-        catch (gpuErr) {
-          console.warn('GPU delegate unavailable, falling back to CPU:', gpuErr);
-          instance = await create('CPU');
-        }
-
-        landmarker = instance;
-        state.trackingActive = true;
-        state.pointerControl = false;
-        if (state.mode === 'playing') setTrackBadge('Face tracking active', true);
-        setTimeout(() => setTrackBadge('', false), 2000);
-        return instance;
-      } catch (err) {
-        lastErr = err;
-        console.warn(`Failed loading MediaPipe from ${base}:`, err);
+        visionMod = await import(`${base}/vision_bundle.mjs`);
+        workingBase = base;
+        break;
+      } catch (e) {
+        console.warn('MediaPipe CDN import failed for', base, e);
       }
     }
-    throw lastErr || new Error('Could not initialize MediaPipe FaceLandmarker');
+    if (!visionMod) throw new Error('Could not load MediaPipe vision bundle.');
+
+    const { FaceLandmarker, FilesetResolver } = visionMod;
+    const fileset = await FilesetResolver.forVisionTasks(`${workingBase}/wasm`);
+    const create = delegate => FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: MODEL_URL, delegate },
+      runningMode: 'VIDEO',
+      numFaces: 1
+    });
+
+    let instance;
+    try {
+      instance = await create('GPU');
+    } catch (err) {
+      console.warn('GPU delegate unavailable, falling back to CPU.', err);
+      instance = await create('CPU');
+    }
+
+    landmarker = instance;
+    state.touchMode = false;
+    updateTrackBadge();
+    return instance;
   })();
 
   landmarkerPromise.catch(err => {
-    console.error('Face tracking unavailable:', err);
+    console.warn('Face tracker load failed:', err);
     landmarkerPromise = null;
-    if (state.mode === 'playing') {
-      setTrackBadge('Touch / drag mode', true);
-    }
+    updateTrackBadge();
   });
+
   return landmarkerPromise;
+}
+
+function updateTrackBadge() {
+  if (state.mode !== 'playing') {
+    ui.trackBadge.hidden = true;
+    return;
+  }
+  if (landmarker && state.cameraReady) {
+    ui.trackBadge.textContent = '🙂 Face tracking active';
+    ui.trackBadge.hidden = false;
+  } else if (state.cameraReady) {
+    ui.trackBadge.textContent = '⏳ Loading face tracker (drag to steer meanwhile)';
+    ui.trackBadge.hidden = false;
+  } else {
+    ui.trackBadge.textContent = '👆 Touch / Drag mode';
+    ui.trackBadge.hidden = false;
+  }
 }
 
 async function openCamera() {
   if (stream && stream.getVideoTracks()[0]?.readyState === 'live') {
-    if (video.paused) await video.play().catch(() => {});
+    state.cameraReady = true;
     return;
   }
-  const problem = cameraProblem();
-  if (problem) throw new Error(problem);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('Camera API unavailable');
+  }
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
     });
   } catch (err) {
-    if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
-      err.fromCamera = true;
-      throw err;
-    }
-    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true })
-      .catch(e => { e.fromCamera = true; throw e; });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
   }
-  stream.getVideoTracks()[0].addEventListener('ended', () => {
-    state.trackingActive = false;
-    state.pointerControl = true;
-  });
   video.srcObject = stream;
   lastVideoTime = -1;
-  await new Promise(resolve => {
-    if (video.readyState >= 1) return resolve();
-    video.onloadedmetadata = () => resolve();
-  });
-  await video.play();
-}
 
-function cameraProblem() {
-  if (!window.isSecureContext || location.protocol === 'content:') {
-    return 'Camera requires HTTPS.';
+  if (video.readyState < 1) {
+    await new Promise(resolve => {
+      video.addEventListener('loadedmetadata', resolve, { once: true });
+    });
   }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    return 'Camera API unavailable in this browser.';
-  }
-  return '';
+  await video.play();
+  state.cameraReady = true;
 }
 
 function trackFace(now) {
-  if (!landmarker || !video.videoWidth || !video.videoHeight || video.readyState < 2) return;
-  if (video.currentTime === lastVideoTime) return;
+  if (!landmarker || !state.cameraReady || video.readyState < 2 || !video.videoWidth || video.currentTime === lastVideoTime) return;
   lastVideoTime = video.currentTime;
 
   const result = landmarker.detectForVideo(video, now);
@@ -582,99 +649,96 @@ function trackFace(now) {
   if (!state.nose) return;
 
   state.sinceFace = 0;
-  state.trackingActive = true;
-  state.pointerControl = false;
+  state.touchMode = false;
   const vw = video.videoWidth, vh = video.videoHeight;
   const offset = (0.5 - state.nose.x) * vw / Math.min(vw, vh);
   const half = CFG.basketW / 2;
   state.targetX = clamp(0.5 + offset / CFG.headRange * 0.5, half, 1 - half);
 }
 
-/* ---------- Game flow ---------- */
-async function onStart() {
-  audio.unlock();
-  ui.startBtn.disabled = true;
-  ui.startBtn.textContent = 'Starting camera…';
-  ui.error.hidden = true;
-
-  // Kick off model download immediately in parallel with camera startup
-  const modelJob = loadLandmarker();
-
-  try {
-    await openCamera();
-  } catch (err) {
-    console.warn('Camera unavailable, falling back to touch/mouse:', err);
-    state.pointerControl = true;
-  }
-
-  // Wait up to 2.5s for the model if not cached yet, then start anyway while it finishes loading
-  if (!landmarker) {
-    ui.startBtn.textContent = 'Loading face tracker…';
-    await Promise.race([
-      modelJob.catch(() => null),
-      new Promise(r => setTimeout(r, 2500))
-    ]);
-  }
-
-  startRound();
-}
-
-function startRound() {
-  Object.assign(state, {
-    mode: 'playing', score: 0, timeLeft: CFG.duration,
-    items: [], pops: [], spawnIn: 0.6, shake: 0,
-    sinceFace: 0, selfieFrozen: false
-  });
-  ui.start.hidden = true;
-  ui.over.hidden = true;
-  ui.hud.hidden = false;
-  ui.homeTopBtn.hidden = false;
-  ui.mute.hidden = false;
-  if (!landmarker) {
-    setTrackBadge('Loading face tracker… (or drag)', true);
-  } else {
-    setTrackBadge('Move your head left & right!', true);
-    setTimeout(() => setTrackBadge('', false), 2200);
-  }
-  updateHud();
-  if (!loopStarted) {
-    loopStarted = true;
-    lastFrame = performance.now();
-    requestAnimationFrame(frame);
-  }
-}
-
+/* ---------- Navigation & Game Flow ---------- */
 function goHome() {
   state.mode = 'menu';
   state.items = [];
   state.pops = [];
   state.selfieFrozen = false;
+  populateDecorLayer('startDecor', 48);
   ui.over.hidden = true;
   ui.hud.hidden = true;
-  ui.homeTopBtn.hidden = true;
+  ui.mute.hidden = true;
   ui.notice.hidden = true;
-  setTrackBadge('', false);
-  ui.start.hidden = false;
+  ui.trackBadge.hidden = true;
+  ui.homeTopBtn.hidden = true;
+  ui.error.hidden = true;
   ui.startBtn.disabled = false;
   ui.startBtn.textContent = 'Start game';
+  ui.start.hidden = false;
+}
+
+async function onStart() {
+  audio.unlock();
+  ui.startBtn.disabled = true;
+  ui.startBtn.textContent = 'Starting…';
+  ui.error.hidden = true;
+
+  // Kick off MediaPipe loading in parallel without blocking start
+  loadLandmarker();
+
+  try {
+    await openCamera();
+    state.touchMode = !landmarker;
+  } catch (err) {
+    console.warn('Camera unavailable, starting in touch/drag mode:', err);
+    state.cameraReady = false;
+    state.touchMode = true;
+    state.sinceFace = 0;
+  }
+
+  ui.startBtn.disabled = false;
+  ui.startBtn.textContent = 'Start game';
+  startRound();
+}
+
+function startRound() {
+  Object.assign(state, {
+    mode: 'playing',
+    score: 0,
+    timeLeft: CFG.duration,
+    items: [],
+    pops: [],
+    spawnIn: 0.6,
+    shake: 0,
+    sinceFace: 0,
+    selfieFrozen: false
+  });
+  ui.start.hidden = true;
+  ui.over.hidden = true;
+  ui.hud.hidden = false;
+  ui.mute.hidden = false;
+  ui.homeTopBtn.hidden = false;
+  updateTrackBadge();
+  updateHud();
+  ensureLoop();
 }
 
 function endGame() {
   state.mode = 'over';
   state.items = [];
   state.selfieFrozen = false;
+  populateDecorLayer('overDecor', 48);
   const isBest = state.score > state.best;
   if (isBest) {
     state.best = state.score;
     try { localStorage.setItem('noseCatchBest', String(state.best)); } catch (_) {}
   }
   ui.final.textContent = state.score;
-  ui.best.textContent = isBest ? `New Best: ${state.best}` : `Best: ${state.best}`;
+  ui.best.textContent = isBest ? `🏆 New Best: ${state.best}` : `Best: ${state.best}`;
   ui.snapBtn.textContent = '📸 Take Selfie';
-  ui.hud.hidden = true;
-  ui.homeTopBtn.hidden = true;
   ui.notice.hidden = true;
-  setTrackBadge('', false);
+  ui.trackBadge.hidden = true;
+  ui.hud.hidden = true;
+  ui.mute.hidden = true;
+  ui.homeTopBtn.hidden = true;
   ui.over.hidden = false;
   audio.end();
 }
@@ -684,19 +748,156 @@ function updateHud() {
   ui.time.textContent = Math.ceil(state.timeLeft);
 }
 
+/* ---------- Selfie Photo Frame & Share ---------- */
+function renderSelfieFrame() {
+  const sw = 500, sh = 700;
+  if (selfieCanvas.width !== sw || selfieCanvas.height !== sh) {
+    selfieCanvas.width = sw;
+    selfieCanvas.height = sh;
+  }
+
+  selfieCtx.fillStyle = '#627A47';
+  selfieCtx.fillRect(0, 0, sw, sh);
+
+  // Inner photo cutout area matching the UNIBIC Merry Christmas frame
+  const padX = 42, padTop = 58, padBottom = 148;
+  const innerW = sw - padX * 2;
+  const innerH = sh - padTop - padBottom;
+
+  selfieCtx.save();
+  selfieCtx.beginPath();
+  selfieCtx.rect(padX, padTop, innerW, innerH);
+  selfieCtx.clip();
+
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (state.cameraReady && vw && vh) {
+    const scale = Math.max(innerW / vw, innerH / vh);
+    const dw = vw * scale, dh = vh * scale;
+    const dx = padX + (innerW - dw) / 2;
+    const dy = padTop + (innerH - dh) / 2;
+    selfieCtx.translate(sw, 0);
+    selfieCtx.scale(-1, 1);
+    selfieCtx.drawImage(video, sw - dx - dw, dy, dw, dh);
+  } else {
+    // Festive green gradient fallback if camera isn't active
+    const grad = selfieCtx.createLinearGradient(0, padTop, 0, padTop + innerH);
+    grad.addColorStop(0, '#627A47');
+    grad.addColorStop(1, '#465931');
+    selfieCtx.fillStyle = grad;
+    selfieCtx.fillRect(padX, padTop, innerW, innerH);
+
+    selfieCtx.fillStyle = '#F3CC38';
+    selfieCtx.font = '800 22px system-ui, sans-serif';
+    selfieCtx.textAlign = 'center';
+    selfieCtx.fillText('🎄 Smile for your Selfie! 🍪', sw / 2, padTop + innerH / 2);
+  }
+  selfieCtx.restore();
+
+  // Overlay custom UNIBIC Merry Christmas PNG frame if loaded, otherwise clean border fallback
+  if (loadedSprites.photoFrame) {
+    selfieCtx.drawImage(loadedSprites.photoFrame, 0, 0, sw, sh);
+  } else {
+    selfieCtx.strokeStyle = '#000000';
+    selfieCtx.lineWidth = 10;
+    selfieCtx.strokeRect(padX, padTop, innerW, innerH);
+    selfieCtx.fillStyle = '#F3CC38';
+    selfieCtx.font = '900 26px system-ui, sans-serif';
+    selfieCtx.textAlign = 'center';
+    selfieCtx.fillText('MERRY CHRISTMAS!', sw / 2, sh - 66);
+  }
+}
+
+function toggleSelfieSnap() {
+  audio.unlock();
+  if (!state.selfieFrozen) {
+    renderSelfieFrame();
+    state.selfieFrozen = true;
+    ui.snapBtn.textContent = '🔄 Retake Selfie';
+    audio.shutter();
+  } else {
+    state.selfieFrozen = false;
+    ui.snapBtn.textContent = '📸 Take Selfie';
+  }
+}
+
+async function shareScoreCard() {
+  audio.unlock();
+  // Ensure latest frame is drawn if user hasn't snapped manually yet
+  if (!state.selfieFrozen) {
+    renderSelfieFrame();
+  }
+
+  const out = document.createElement('canvas');
+  out.width = 640;
+  out.height = 940;
+  const octx = out.getContext('2d');
+
+  // Background matching #627A47
+  octx.fillStyle = '#627A47';
+  octx.fillRect(0, 0, out.width, out.height);
+
+  // Header score strip
+  octx.fillStyle = '#F3CC38';
+  octx.strokeStyle = '#000000';
+  octx.lineWidth = 4;
+  octx.beginPath();
+  octx.roundRect(70, 28, 500, 128, 24);
+  octx.fill();
+  octx.stroke();
+
+  octx.textAlign = 'center';
+  octx.fillStyle = '#000000';
+  octx.font = '900 22px system-ui, sans-serif';
+  octx.fillText('NOSE CATCH', 320, 62);
+
+  octx.fillStyle = '#EC2147';
+  octx.font = '900 54px system-ui, sans-serif';
+  octx.fillText(`SCORE: ${state.score}`, 320, 116);
+
+  octx.fillStyle = '#000000';
+  octx.font = '800 18px system-ui, sans-serif';
+  octx.fillText(`BEST: ${state.best}`, 320, 144);
+
+  // Framed selfie below score
+  octx.drawImage(selfieCanvas, 70, 180, 500, 700);
+
+  out.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], 'nose-catch-score.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: 'Nose Catch Score',
+          text: `I scored ${state.score} in Nose Catch!`,
+          files: [file]
+        });
+        return;
+      } catch (_) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nose-catch-score.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, 'image/png');
+}
+
+/* ---------- Gameplay Logic ---------- */
 function spawn() {
   const isBomb = Math.random() < CFG.bombChance;
   const variant = isBomb ? null : GOOD_VARIANTS[Math.floor(Math.random() * GOOD_VARIANTS.length)];
-  const type = isBomb ? 'bomb' : 'good';
+  const type = isBomb ? 'bomb' : variant.key;
+  const points = isBomb ? -CFG.bombPenalty : variant.points;
   const r = isBomb ? CFG.bombR : CFG.cookieR;
+
   let x;
   do { x = r + Math.random() * (1 - 2 * r); }
   while (Math.abs(x - state.lastSpawnX) < 0.18);
   state.lastSpawnX = x;
+
   state.items.push({
-    type,
-    variant,
-    r, x,
+    type, isBomb, points, r, x,
     y: -r * view.unit / view.h,
     angle: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 3
@@ -705,17 +906,17 @@ function spawn() {
 
 function update(dt) {
   state.sinceFace += dt;
-
   state.basketX += (state.targetX - state.basketX) * (1 - Math.exp(-CFG.follow * dt));
   state.shake = Math.max(0, state.shake - dt);
   state.pops = state.pops.filter(p => (p.age += dt) < 0.7);
 
   if (state.mode !== 'playing') return;
 
-  const lost = state.trackingActive && !state.pointerControl && state.sinceFace > CFG.faceLostAfter;
+  const usingFace = Boolean(landmarker && state.cameraReady && !state.touchMode);
+  const lost = usingFace && state.sinceFace > CFG.faceLostAfter;
   ui.notice.hidden = !lost;
   if (lost) {
-    ui.notice.textContent = 'Paused. Bring your face into view (or drag to play).';
+    ui.notice.textContent = 'Paused. Bring your face into view (or drag to steer).';
     return;
   }
 
@@ -740,14 +941,20 @@ function update(dt) {
     const r = item.r * unit;
 
     const vertical = y + r * 0.6 >= basketY && prevY - r * 0.6 <= basketY + basketH * 0.5;
-    const reach = CFG.basketW / 2 + item.r * (item.type === 'good' ? 0.6 : 0.2);
+    const reach = CFG.basketW / 2 + item.r * (!item.isBomb ? 0.6 : 0.2);
+
     if (vertical && Math.abs(item.x - state.basketX) <= reach) {
       collect(item);
       return false;
     }
 
+    // Missed good item falls off bottom -> negative points
     if (y - r >= h) {
-      if (item.type === 'good') miss(item);
+      if (!item.isBomb) {
+        state.score = Math.max(0, state.score - CFG.missPenalty);
+        audio.miss();
+        state.pops.push({ x: item.x, text: `-${CFG.missPenalty}`, good: false, age: 0 });
+      }
       return false;
     }
     return true;
@@ -758,36 +965,25 @@ function update(dt) {
 }
 
 function collect(item) {
-  const good = item.type === 'good';
-  if (good) {
-    const pts = item.variant ? item.variant.points : 10;
-    state.score += pts;
+  if (!item.isBomb) {
+    state.score += item.points;
     audio.catch();
-    state.pops.push({ x: item.x, text: `+${pts}`, good: true, age: 0 });
+    state.pops.push({ x: item.x, text: `+${item.points}`, good: true, age: 0 });
   } else {
-    state.score = Math.max(0, state.score + CFG.pointsBomb);
+    state.score = Math.max(0, state.score - CFG.bombPenalty);
     state.shake = 0.3;
     audio.hit();
     if (navigator.vibrate) navigator.vibrate(120);
-    state.pops.push({ x: item.x, text: `${CFG.pointsBomb}`, good: false, age: 0 });
+    state.pops.push({ x: item.x, text: `-${CFG.bombPenalty}`, good: false, age: 0 });
   }
-}
-
-function miss(item) {
-  state.score = Math.max(0, state.score + CFG.pointsMiss);
-  audio.miss();
-  state.pops.push({ x: item.x, text: `${CFG.pointsMiss}`, good: false, age: 0 });
 }
 
 /* ---------- Rendering ---------- */
 function drawCamera() {
   const { w, h } = view;
   const vw = video.videoWidth, vh = video.videoHeight;
-  if (!vw || !vh) {
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#23173d');
-    grad.addColorStop(1, '#130c24');
-    ctx.fillStyle = grad;
+  if (!state.cameraReady || !vw || !vh) {
+    ctx.fillStyle = '#627A47';
     ctx.fillRect(0, 0, w, h);
     return;
   }
@@ -801,84 +997,62 @@ function drawCamera() {
   ctx.restore();
 }
 
-function drawGoodItem(r, variant) {
-  const key = variant ? variant.key : 'good1';
-  if (loadedSprites[key]) {
-    const img = loadedSprites[key];
-    const scale = (r * 2) / Math.max(img.naturalWidth, img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
-    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+function drawGoodItem(type, r) {
+  const sprite = loadedSprites[type];
+  if (sprite) {
+    ctx.drawImage(sprite, -r, -r, r * 2, r * 2);
     return;
   }
 
-  if (key === 'good2') {
-    // Type 2: Pink Frosted Sugar Cookie with Sprinkles (+15)
+  if (type === 'good1') {
+    // Chocolate chip cookie (+10)
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#f2c17d';
+    ctx.fillStyle = '#e6a652';
     ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
-    ctx.fillStyle = '#ff7eb3';
-    ctx.fill();
-    const sprinkles = [
-      [-.35, -.35, '#fff'], [.3, -.4, '#6be5ff'], [.45, .15, '#ffe66d'],
-      [-.2, .15, '#a8ff78'], [-.4, .4, '#fff'], [.15, .45, '#6be5ff'], [0, -.15, '#ffe66d']
-    ];
-    sprinkles.forEach(([x, y, col]) => {
+    ctx.lineWidth = r * 0.14;
+    ctx.strokeStyle = '#a8662a';
+    ctx.stroke();
+    ctx.fillStyle = '#4a2512';
+    [[-.4, -.3], [.3, -.45], [.45, .2], [-.15, .1], [-.35, .5], [.1, .55]].forEach(([x, y]) => {
       ctx.beginPath();
-      ctx.arc(x * r, y * r, r * 0.1, 0, Math.PI * 2);
-      ctx.fillStyle = col;
+      ctx.arc(x * r, y * r, r * 0.13, 0, Math.PI * 2);
       ctx.fill();
     });
-    return;
-  }
-
-  if (key === 'good3') {
-    // Type 3: Golden Star Cookie (+20)
+  } else if (type === 'good2') {
+    // Pink frosted donut cookie (+15)
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4b860';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.86, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff7eb6';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#627A47';
+    ctx.fill();
+  } else {
+    // Golden star sugar cookie (+20)
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-      const d = i % 2 === 0 ? r * 1.12 : r * 0.52;
+      const a = i / 10 * Math.PI * 2 - Math.PI / 2;
+      const d = i % 2 === 0 ? r * 1.08 : r * 0.52;
       ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
     }
     ctx.closePath();
-    ctx.fillStyle = '#ffd447';
+    ctx.fillStyle = '#F3CC38';
     ctx.fill();
     ctx.lineWidth = r * 0.12;
-    ctx.strokeStyle = '#d48b17';
+    ctx.strokeStyle = '#000000';
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff5cc';
-    ctx.fill();
-    return;
   }
-
-  // Type 1: Classic Chocolate Chip Cookie (+10)
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#e6a652';
-  ctx.fill();
-  ctx.lineWidth = r * 0.14;
-  ctx.strokeStyle = '#a8662a';
-  ctx.stroke();
-  ctx.fillStyle = '#4a2512';
-  [[-.4, -.3], [.3, -.45], [.45, .2], [-.15, .1], [-.35, .5], [.1, .55]].forEach(([x, y]) => {
-    ctx.beginPath();
-    ctx.arc(x * r, y * r, r * 0.13, 0, Math.PI * 2);
-    ctx.fill();
-  });
 }
 
 function drawBomb(r) {
   if (loadedSprites.bomb) {
-    const img = loadedSprites.bomb;
-    const scale = (r * 2) / Math.max(img.naturalWidth, img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
-    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    ctx.drawImage(loadedSprites.bomb, -r, -r, r * 2, r * 2);
     return;
   }
   ctx.beginPath();
@@ -888,11 +1062,11 @@ function drawBomb(r) {
     ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
   }
   ctx.closePath();
-  ctx.fillStyle = '#ff3b57';
+  ctx.fillStyle = '#EC2147';
   ctx.fill();
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
-  ctx.fillStyle = '#26172f';
+  ctx.fillStyle = '#000000';
   ctx.fill();
   ctx.strokeStyle = '#fff';
   ctx.lineWidth = r * 0.15;
@@ -913,18 +1087,14 @@ function drawBasket() {
   ctx.translate(x, basketY);
 
   if (loadedSprites.basket) {
-    const img = loadedSprites.basket;
-    const scale = Math.min(w / img.naturalWidth, (h * 1.3) / img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
-    ctx.drawImage(img, -dw / 2, -dh * 0.2, dw, dh);
+    ctx.drawImage(loadedSprites.basket, -w / 2, -h * 0.2, w, h * 1.2);
     ctx.restore();
     return;
   }
 
   ctx.beginPath();
   ctx.ellipse(0, 0, w * 0.38, h * 0.65, 0, Math.PI, 0);
-  ctx.strokeStyle = '#8a5424';
+  ctx.strokeStyle = '#000000';
   ctx.lineWidth = unit * 0.014;
   ctx.stroke();
 
@@ -937,24 +1107,11 @@ function drawBasket() {
   ctx.fillStyle = '#c4843d';
   ctx.fill();
 
-  ctx.save();
-  ctx.clip();
-  ctx.strokeStyle = '#8a5424';
-  ctx.lineWidth = unit * 0.007;
-  ctx.beginPath();
-  for (let i = -4; i <= 4; i++) {
-    ctx.moveTo(i * w * 0.11, 0);
-    ctx.lineTo(i * w * 0.08, h);
-  }
-  for (let j = 1; j < 3; j++) {
-    ctx.moveTo(-w / 2, h * j / 3);
-    ctx.lineTo(w / 2, h * j / 3);
-  }
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = '#e8ad5c';
+  ctx.fillStyle = '#F3CC38';
   ctx.fillRect(-w / 2, -h * 0.1, w, h * 0.2);
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = unit * 0.008;
+  ctx.strokeRect(-w / 2, -h * 0.1, w, h * 0.2);
   ctx.restore();
 }
 
@@ -969,7 +1126,7 @@ function render() {
   drawCamera();
 
   if (left > 1) {
-    ctx.fillStyle = 'rgba(27,18,48,.45)';
+    ctx.fillStyle = 'rgba(98, 122, 71, .55)';
     ctx.fillRect(0, 0, left, h);
     ctx.fillRect(left + unit, 0, w - left - unit, h);
   }
@@ -980,20 +1137,23 @@ function render() {
     ctx.save();
     ctx.translate(left + item.x * unit, item.y * h);
     ctx.rotate(item.angle);
-    if (item.type === 'good') drawGoodItem(item.r * unit, item.variant);
-    else drawBomb(item.r * unit);
+    if (item.isBomb) {
+      drawBomb(item.r * unit);
+    } else {
+      drawGoodItem(item.type, item.r * unit);
+    }
     ctx.restore();
   }
 
   ctx.textAlign = 'center';
-  ctx.font = `800 ${Math.round(unit * 0.075)}px system-ui, sans-serif`;
+  ctx.font = `900 ${Math.round(unit * 0.075)}px system-ui, sans-serif`;
   ctx.lineWidth = unit * 0.014;
-  ctx.strokeStyle = '#1b1230';
+  ctx.strokeStyle = '#000000';
   for (const p of state.pops) {
     const x = clamp(left + p.x * unit, left + unit * 0.15, left + unit * 0.85);
     const y = basketY - unit * (0.08 + p.age * 0.2);
     ctx.globalAlpha = 1 - p.age / 0.7;
-    ctx.fillStyle = p.good ? '#ffe27a' : '#ff6b7f';
+    ctx.fillStyle = p.good ? '#F3CC38' : '#EC2147';
     ctx.strokeText(p.text, x, y);
     ctx.fillText(p.text, x, y);
   }
@@ -1013,169 +1173,49 @@ function frame(now) {
   }
 }
 
-/* ---------- Selfie Frame & Share ---------- */
-function renderSelfieFrame() {
-  const rect = selfieCanvas.getBoundingClientRect();
-  const w = Math.max(320, Math.round((rect.width || 320) * 2));
-  const h = Math.max(240, Math.round((rect.height || 240) * 2));
-  if (selfieCanvas.width !== w || selfieCanvas.height !== h) {
-    selfieCanvas.width = w;
-    selfieCanvas.height = h;
-  }
-
-  const vw = video.videoWidth, vh = video.videoHeight;
-  if (vw && vh) {
-    const scale = Math.max(w / vw, h / vh);
-    const dw = vw * scale, dh = vh * scale;
-    const dx = (w - dw) / 2, dy = (h - dh) / 2;
-    selfieCtx.save();
-    selfieCtx.translate(w, 0);
-    selfieCtx.scale(-1, 1);
-    selfieCtx.drawImage(video, dx, dy, dw, dh);
-    selfieCtx.restore();
-  } else {
-    const grad = selfieCtx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#36235e');
-    grad.addColorStop(1, '#1b1230');
-    selfieCtx.fillStyle = grad;
-    selfieCtx.fillRect(0, 0, w, h);
-    selfieCtx.fillStyle = '#fff7e8';
-    selfieCtx.textAlign = 'center';
-    selfieCtx.font = '800 28px system-ui, sans-serif';
-    selfieCtx.fillText('Nose Catch Champion!', w / 2, h / 2);
-  }
-
-  // Subtle decorative corner frame badge
-  selfieCtx.fillStyle = 'rgba(27, 18, 48, 0.72)';
-  selfieCtx.beginPath();
-  selfieCtx.roundRect(16, 16, 150, 38, 19);
-  selfieCtx.fill();
-  selfieCtx.fillStyle = '#ffc54d';
-  selfieCtx.font = '800 18px system-ui, sans-serif';
-  selfieCtx.textAlign = 'left';
-  selfieCtx.fillText('NOSE CATCH', 32, 41);
-}
-
-function toggleSelfieSnap() {
-  audio.unlock();
-  if (!state.selfieFrozen) {
-    renderSelfieFrame();
-    state.selfieFrozen = true;
-    ui.snapBtn.textContent = '🔄 Retake Selfie';
-    audio.catch();
-  } else {
-    state.selfieFrozen = false;
-    ui.snapBtn.textContent = '📸 Take Selfie';
+function ensureLoop() {
+  if (!loopStarted) {
+    loopStarted = true;
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
   }
 }
 
-async function buildShareCardBlob() {
-  if (!state.selfieFrozen) renderSelfieFrame();
-  const out = document.createElement('canvas');
-  out.width = 720;
-  out.height = 900;
-  const octx = out.getContext('2d');
-
-  // Card background
-  octx.fillStyle = '#fff7e8';
-  octx.fillRect(0, 0, out.width, out.height);
-
-  // Top score header
-  octx.fillStyle = '#1b1230';
-  octx.textAlign = 'center';
-  octx.font = '800 28px system-ui, sans-serif';
-  octx.fillText(`BEST: ${state.best}`, out.width / 2, 74);
-
-  octx.font = '900 96px system-ui, sans-serif';
-  octx.fillText(`${state.score}`, out.width / 2, 174);
-
-  // Photo frame
-  const fx = 50, fy = 215, fw = 620, fh = 465;
-  octx.save();
-  octx.beginPath();
-  octx.roundRect(fx, fy, fw, fh, 28);
-  octx.clip();
-  octx.drawImage(selfieCanvas, fx, fy, fw, fh);
-  octx.restore();
-
-  octx.lineWidth = 10;
-  octx.strokeStyle = '#ffffff';
-  octx.beginPath();
-  octx.roundRect(fx, fy, fw, fh, 28);
-  octx.stroke();
-
-  // Footer caption
-  octx.fillStyle = '#1b1230';
-  octx.font = '800 32px system-ui, sans-serif';
-  octx.fillText('Nose Catch — 30s Challenge', out.width / 2, 765);
-
-  return new Promise(resolve => out.toBlob(resolve, 'image/png'));
-}
-
-async function shareResult() {
-  audio.unlock();
-  const shareText = `I scored ${state.score} points in Nose Catch! (Best: ${state.best})`;
-  try {
-    const blob = await buildShareCardBlob();
-    if (blob && navigator.canShare) {
-      const file = new File([blob], 'nose-catch-score.png', { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'Nose Catch', text: shareText, files: [file] });
-        return;
-      }
-    }
-    if (navigator.share) {
-      await navigator.share({ title: 'Nose Catch', text: shareText, url: location.href });
-      return;
-    }
-    if (blob) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'nose-catch-score.png';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }
-  } catch (err) {
-    if (err && err.name !== 'AbortError') console.warn('Share failed:', err);
-  }
-}
-
-/* ---------- Helpers + events ---------- */
-function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
-function lerp(a, b, t) { return a + (b - a) * t; }
-
-function updatePointerX(clientX) {
+/* ---------- Touch/Mouse Drag Fallback ---------- */
+function steerFromPointer(clientX) {
   if (state.mode !== 'playing') return;
   const rect = canvas.getBoundingClientRect();
   const dpr = canvas.width / Math.max(1, rect.width);
   const px = (clientX - rect.left) * dpr;
+  const norm = (px - view.left) / Math.max(1, view.unit);
   const half = CFG.basketW / 2;
-  state.targetX = clamp((px - view.left) / view.unit, half, 1 - half);
-  state.pointerControl = true;
+  state.targetX = clamp(norm, half, 1 - half);
+  state.sinceFace = 0;
+  state.touchMode = true;
+  updateTrackBadge();
 }
 
-canvas.addEventListener('pointerdown', e => updatePointerX(e.clientX));
+canvas.addEventListener('pointerdown', e => steerFromPointer(e.clientX));
 canvas.addEventListener('pointermove', e => {
-  if (e.buttons > 0 || e.pointerType === 'touch') updatePointerX(e.clientX);
+  if (e.buttons > 0 || e.pointerType === 'touch') steerFromPointer(e.clientX);
 });
 
+/* ---------- Helpers + Events ---------- */
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+
 ui.startBtn.addEventListener('click', onStart);
-ui.replay.addEventListener('click', () => { audio.unlock(); startRound(); });
 ui.homeTopBtn.addEventListener('click', goHome);
 ui.overHomeBtn.addEventListener('click', goHome);
 ui.snapBtn.addEventListener('click', toggleSelfieSnap);
-ui.shareBtn.addEventListener('click', shareResult);
-ui.promoLinkBtn.addEventListener('click', e => {
-  if (!CUSTOM_ASSETS.promoLink || CUSTOM_ASSETS.promoLink === '#') {
-    e.preventDefault();
-  }
-});
+ui.shareBtn.addEventListener('click', shareScoreCard);
+ui.replay.addEventListener('click', () => { audio.unlock(); startRound(); });
 ui.mute.addEventListener('click', () => {
   audio.muted = !audio.muted;
   ui.mute.textContent = audio.muted ? '🔇' : '🔊';
   ui.mute.setAttribute('aria-label', audio.muted ? 'Unmute sound' : 'Mute sound');
 });
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !stream) return;
   state.sinceFace = Infinity;
@@ -1183,7 +1223,8 @@ document.addEventListener('visibilitychange', () => {
   if (audio.ctx) audio.ctx.resume().catch(() => {});
 });
 
-loadLandmarker().catch(err => console.warn('Preload failed, will retry on Start.', err));
+// Preload MediaPipe in the background
+loadLandmarker().catch(() => {});
 </script>
 </body>
 </html>
