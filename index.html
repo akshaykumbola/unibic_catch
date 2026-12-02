@@ -182,28 +182,26 @@
 
   .promo-link-btn {
     display: flex; align-items: center; justify-content: center;
-    width: 100%; min-height: 54px; border-radius: 16px;
+    width: 100%; height: 64px; border-radius: 16px;
+    border: 2px solid var(--black);
+    box-shadow: 0 4px 0 var(--black);
+    padding: 4px 8px;
     overflow: hidden; text-decoration: none;
-    background: var(--yellow);
-    color: var(--black); border: 2px dashed var(--black);
-    margin-bottom: 4px; transition: transform .15s ease;
+    background: var(--green);
+    color: var(--black);
+    margin-bottom: 4px; transition: transform .15s ease, box-shadow .15s ease;
+    touch-action: manipulation;
   }
-  .promo-link-btn:active { transform: scale(0.98); }
-  .promo-link-btn img { width: 100%; height: auto; display: block; object-fit: cover; }
-  .promo-placeholder {
-    padding: 12px 14px; font-size: 13px; font-weight: 800; color: var(--black);
-    display: flex; align-items: center; gap: 8px;
-  }
+  .promo-link-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--black); }
+  .promo-link-btn img { width: 100%; height: 100%; display: block; object-fit: contain; }
   .hero-slot {
-    width: 100%; max-width: 240px; min-height: 110px;
+    width: 100%; max-width: 240px; height: 110px;
     margin: 0 auto 14px; border-radius: 18px;
-    background: rgba(98, 122, 71, .14);
-    border: 2px dashed var(--black);
+    background: transparent;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }
-  .hero-slot img { width: 100%; height: auto; display: block; object-fit: contain; }
-  .hero-placeholder { font-size: 12px; font-weight: 800; color: var(--black); padding: 12px; }
+  .hero-slot img { width: 100%; height: 100%; display: block; object-fit: contain; }
 
   /* Short landscape phones */
   @media (max-height: 480px) {
@@ -241,8 +239,7 @@
     <div class="card">
       <h1>Unibic Catch</h1>
       <div class="hero-slot" id="heroSlot">
-        <img id="heroImg" alt="Unibic Catch banner" hidden>
-        <span class="hero-placeholder" id="heroPlaceholder">🖼️ Title Image Placeholder (Set in CUSTOM_ASSETS.heroImage)</span>
+        <img id="heroImg" src="./assets/title-logo.png" alt="Unibic Catch">
       </div>
       <p>Move your head left and right to steer the basket.<br>
          Catch treats for <b>+10 to +20</b>, avoid missing them (<b>-5</b>), and dodge bombs (<b>-15</b>).</p>
@@ -267,9 +264,8 @@
       </div>
       <button class="snap-btn" id="snapBtn" type="button">📸 Take Selfie</button>
 
-      <a class="promo-link-btn" id="promoLinkBtn" href="#custom-link" target="_blank" rel="noopener noreferrer" aria-label="Featured link">
-        <img id="promoImg" alt="Featured banner" hidden>
-        <span class="promo-placeholder" id="promoPlaceholder">🖼️ Image Link Placeholder (Set in CUSTOM_ASSETS)</span>
+      <a class="promo-link-btn" id="promoLinkBtn" href="https://blinkit.com/prn/unibic-celebrations-cookies-gift-pack/prid/161867" target="_blank" rel="noopener noreferrer" aria-label="Featured link">
+        <img id="promoImg" src="./assets/promo-banner.png" alt="Featured banner">
       </a>
 
       <div class="btn-row">
@@ -291,9 +287,9 @@ const MP_CDNS = [
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
 /* ---------- Custom Assets (Developer Config) ----------
-   Create an "assets" folder next to index.html and place your files using
-   the exact filenames below. If a file is missing, the game automatically
-   uses the built-in placeholder graphics. */
+/* ---------- Custom Assets (Folder: ./assets/) ----------
+   All paths point directly to ./assets/ in the same directory as index.html.
+   Update promoLink with your target hyperlink URL if needed. */
 const CUSTOM_ASSETS = {
   heroImage: './assets/title-logo.png',     // Image below "Unibic Catch" on start screen
   basket: './assets/basket.png',            // Catching basket at the bottom
@@ -301,9 +297,9 @@ const CUSTOM_ASSETS = {
   good2: './assets/cookie-2.png',           // Good falling item #2 (+15 pts)
   good3: './assets/cookie-3.png',           // Good falling item #3 (+20 pts)
   bomb: './assets/bomb.png',                // Rogue falling object (-15 pts)
-  photoFrame: './assets/photo-frame.png',   // Replaceable transparent PNG frame (interior open for selfie)
+  photoFrame: './assets/photo-frame.png',   // Transparent PNG frame (interior open for selfie)
   promoImage: './assets/promo-banner.png',  // Image button below the selfie frame
-  promoLink: '#',                           // Hyperlink URL opened when clicking promoImage
+  promoLink: 'https://blinkit.com/prn/unibic-celebrations-cookies-gift-pack/prid/161867', // Hyperlink URL opened when clicking promoImage
   decorItems: [                             // Scattered tilted decor items on Start & End screens
     './assets/decor-1.png',
     './assets/decor-2.png',
@@ -443,31 +439,17 @@ const ui = {
   over: $('overScreen'), overHomeBtn: $('overHomeBtn'),
   final: $('finalScore'), best: $('bestLine'),
   snapBtn: $('snapBtn'),
-  promoLinkBtn: $('promoLinkBtn'), promoImg: $('promoImg'), promoPlaceholder: $('promoPlaceholder'),
+  promoLinkBtn: $('promoLinkBtn'), promoImg: $('promoImg'),
   replay: $('replayBtn'), shareBtn: $('shareBtn')
 };
 
-// Configure hero title image placeholder & custom asset
-if (CUSTOM_ASSETS.heroImage) {
-  ui.heroImg.onload = () => {
-    ui.heroImg.hidden = false;
-    ui.heroPlaceholder.hidden = true;
-  };
-  ui.heroImg.src = CUSTOM_ASSETS.heroImage;
-}
+// Bind hero title image and promo banner directly from CUSTOM_ASSETS
+ui.heroImg.src = CUSTOM_ASSETS.heroImage;
+ui.heroImg.onerror = () => { ui.heroImg.parentElement.hidden = true; };
 
-// Configure promo hyperlink image button placeholder & custom asset
-if (CUSTOM_ASSETS.promoLink) {
-  ui.promoLinkBtn.href = CUSTOM_ASSETS.promoLink;
-}
-if (CUSTOM_ASSETS.promoImage) {
-  ui.promoImg.onload = () => {
-    ui.promoImg.hidden = false;
-    ui.promoPlaceholder.hidden = true;
-    ui.promoLinkBtn.style.border = 'none';
-  };
-  ui.promoImg.src = CUSTOM_ASSETS.promoImage;
-}
+ui.promoLinkBtn.href = CUSTOM_ASSETS.promoLink || '#';
+ui.promoImg.src = CUSTOM_ASSETS.promoImage;
+ui.promoImg.onerror = () => { ui.promoLinkBtn.hidden = true; };
 
 /* ---------- State ---------- */
 const state = {
@@ -779,7 +761,7 @@ function renderSelfieFrame() {
 
   // Draw replaceable transparent PNG frame overlay (interior kept free for photo booth)
   if (loadedSprites.photoFrame) {
-    sctx.drawImage(loadedSprites.photoFrame, 0, 0, w, h);
+    drawImageFit(sctx, loadedSprites.photoFrame, 0, 0, w, h, true);
   } else {
     // Fallback frame with green exterior filled and interior window free for selfie
     sctx.strokeStyle = '#000000';
@@ -865,7 +847,7 @@ async function shareScoreCard() {
 
     if (loadedDecorImageObjs.length > 0) {
       const img = loadedDecorImageObjs[Math.floor(Math.random() * loadedDecorImageObjs.length)];
-      octx.drawImage(img, -size / 2, -size / 2, size, size);
+      drawImageFit(octx, img, -size / 2, -size / 2, size, size, true);
     } else {
       const glyph = DECOR_FALLBACKS[Math.floor(Math.random() * DECOR_FALLBACKS.length)];
       octx.font = `${Math.round(size * 0.85)}px system-ui, sans-serif`;
@@ -900,6 +882,9 @@ async function shareScoreCard() {
 
   // Framed selfie below score
   octx.drawImage(selfieCanvas, 70, 180, 500, 700);
+  octx.strokeStyle = '#000000';
+  octx.lineWidth = 4;
+  octx.strokeRect(70, 180, 500, 700);
 
   out.toBlob(async blob => {
     if (!blob) return;
@@ -1047,7 +1032,7 @@ function drawCamera() {
 function drawGoodItem(item, r) {
   const sprite = loadedSprites[item.key];
   if (sprite) {
-    ctx.drawImage(sprite, -r, -r, r * 2, r * 2);
+    drawImageFit(ctx, sprite, -r, -r, r * 2, r * 2, true);
     return;
   }
 
@@ -1113,7 +1098,7 @@ function drawGoodItem(item, r) {
 
 function drawBomb(r) {
   if (loadedSprites.bomb) {
-    ctx.drawImage(loadedSprites.bomb, -r, -r, r * 2, r * 2);
+    drawImageFit(ctx, loadedSprites.bomb, -r, -r, r * 2, r * 2, true);
     return;
   }
   ctx.beginPath();
@@ -1148,7 +1133,7 @@ function drawBasket() {
   ctx.translate(x, basketY);
 
   if (loadedSprites.basket) {
-    ctx.drawImage(loadedSprites.basket, -w / 2, -h * 0.15, w, h * 1.25);
+    drawImageFit(ctx, loadedSprites.basket, -w / 2, -h * 0.15, w, h * 1.25, true);
     ctx.restore();
     return;
   }
@@ -1277,6 +1262,19 @@ canvas.addEventListener('pointermove', e => {
 /* ---------- Helpers + events ---------- */
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function lerp(a, b, t) { return a + (b - a) * t; }
+
+// Normalizes any uploaded image dimension/aspect ratio to fit cleanly inside the target box
+function drawImageFit(targetCtx, img, x, y, boxW, boxH, contain = true) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const scale = contain ? Math.min(boxW / iw, boxH / ih) : Math.max(boxW / iw, boxH / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const dx = x + (boxW - dw) / 2;
+  const dy = y + (boxH - dh) / 2;
+  targetCtx.drawImage(img, dx, dy, dw, dh);
+}
 
 ui.startBtn.addEventListener('click', onStart);
 ui.homeTopBtn.addEventListener('click', goHome);
